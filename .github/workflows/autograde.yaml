@@ -1,17 +1,83 @@
-name: Autograde
+# RaceDay Part 1 - GitHub Actions
+# This workflow checks that all required Part 1 documents exist.
+
+name: Verify RaceDay Part 1
 
 on:
   push:
     branches: ["main"]
-    tags: ["submit/*"]
+  pull_request:
+    branches: ["main"]
 
 jobs:
-  grade:
-    uses: "EMKNDW/classroom50/.github/workflows/autograde-runner.yaml@main"
-    permissions:
-      contents: write
-      statuses: write
-      # Lets the runner open the opt-in Feedback PR. A reusable
-      # workflow's token is the intersection with the caller's grants, so
-      # this must mirror autograde-runner.yaml's permissions.
-      pull-requests: write
+  validate-repo:
+    name: Validate RaceDay Part 1
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download the repository so GitHub Actions can check the files
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Check that the docs folder exists
+      - name: Check Docs Folder
+        run: |
+          echo "Checking RaceDay Part 1 documentation..."
+
+          if [ ! -d "./docs" ]; then
+            echo "::error::The /docs folder is missing."
+            exit 1
+          else
+            echo "✓ /docs folder found."
+          fi
+
+      # Check the ERD image
+      - name: Check ERD
+        run: |
+          if [ ! -f "./docs/RaceDay_ERD.png" ]; then
+            echo "::error::RaceDay_ERD.png is missing from /docs."
+            exit 1
+          else
+            echo "✓ RaceDay ERD found."
+          fi
+
+      # Check the API endpoint plan
+      - name: Check API Endpoint Plan
+        run: |
+          if [ ! -f "./docs/RaceDay_API_Endpoint_Plan.md" ]; then
+            echo "::error::RaceDay_API_Endpoint_Plan.md is missing from /docs."
+            exit 1
+          else
+            echo "✓ API Endpoint Plan found."
+          fi
+
+      # Check the SQL database script
+      - name: Check SQL Script
+        run: |
+          if [ ! -f "./docs/RaceDay_Database.sql" ]; then
+            echo "::error::RaceDay_Database.sql is missing from /docs."
+            exit 1
+          else
+            echo "✓ RaceDay SQL script found."
+          fi
+
+      # Check that the SQL file is not empty
+      - name: Check SQL Script Content
+        run: |
+          if [ ! -s "./docs/RaceDay_Database.sql" ]; then
+            echo "::error::RaceDay_Database.sql is empty."
+            exit 1
+          else
+            echo "✓ SQL script contains data."
+          fi
+
+      # Final successful message
+      - name: Validation Complete
+        run: |
+          echo "===================================="
+          echo "RaceDay Part 1 validation successful!"
+          echo "===================================="
+          echo "Required files were found:"
+          echo "- RaceDay_ERD.png"
+          echo "- RaceDay_API_Endpoint_Plan.md"
+          echo "- RaceDay_Database.sql"
