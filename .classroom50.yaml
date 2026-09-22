@@ -1,0 +1,7 @@
+schema: "classroom50/repo-config/v1"
+classroom: "prog6212-g2-2026"
+assignment: "poe"
+owner:
+  username: "Samkelo19"
+  id: 203811270
+  accepted_at: "2026-09-22T19:59:59Z"
