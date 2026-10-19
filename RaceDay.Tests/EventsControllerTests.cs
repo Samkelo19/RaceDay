@@ -181,5 +181,43 @@ namespace RaceDay.Tests
             Assert.IsType<OkObjectResult>(result);
             Assert.Empty(await db.Events.ToListAsync());
         }
+
+        // Check that an organiser can update their own event.
+        [Fact]
+        public async Task UpdateEvent_Owner_Returns200()
+        {
+            using var db = CreateDatabase();
+
+            db.Events.Add(new RaceEvent
+            {
+                Id = 1,
+                Name = "Old Race Name",
+                Description = "Original event",
+                EventDate = DateTime.Now.AddDays(30),
+                Location = "Durban",
+                DistanceKm = 10m,
+                EventType = "Run",
+                OrganiserId = 2
+            });
+
+            await db.SaveChangesAsync();
+
+            var controller = CreateController(db, 2, "Organiser");
+
+            var request = ValidEvent();
+            request.Name = "Updated Durban Marathon";
+
+            var result = await controller.UpdateEvent(1, request);
+
+            var response = Assert.IsType<OkObjectResult>(result);
+            Assert.Equal(200, response.StatusCode);
+
+            var updatedEvent = await db.Events.FindAsync(1);
+
+            Assert.NotNull(updatedEvent);
+            Assert.Equal("Updated Durban Marathon", updatedEvent.Name);
+            Assert.Equal(42.2m, updatedEvent.DistanceKm);
+        }
+
     }
 }
