@@ -219,5 +219,25 @@ namespace RaceDay.Tests
             Assert.Equal(42.2m, updatedEvent.DistanceKm);
         }
 
+        // Check that deleting a missing event returns 404.
+        [Fact]
+        public async Task DeleteEvent_UnknownId_Returns404()
+        {
+            using var db = CreateDatabase();
+
+            // Simulate a logged-in organiser.
+            var controller = CreateController(db, 2, "Organiser");
+
+            // Event 999 does not exist.
+            var result = await controller.DeleteEvent(999);
+
+            // The API should return Not Found.
+            Assert.IsType<NotFoundObjectResult>(result);
+
+            // No events should have been deleted.
+            Assert.Empty(await db.Events.ToListAsync());
+        }
+
+
     }
 }
