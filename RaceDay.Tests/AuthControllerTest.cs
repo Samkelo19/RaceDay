@@ -106,5 +106,41 @@ namespace RaceDay.Tests
 
             Assert.IsType<UnauthorizedObjectResult>(result);
         }
+
+        // Check that a registered user cannot log in
+        // when the password is incorrect.
+        [Fact]
+        public async Task Login_IncorrectPassword_Returns401()
+        {
+            using var db = CreateDatabase();
+            var controller = new AuthController(db);
+
+            // First, register a valid participant.
+            var registerDto = new RegisterDto
+            {
+                FullName = "Test Participant",
+                Email = "participant@test.com",
+                Password = "CorrectPassword123!",
+                Role = "Participant"
+            };
+
+            await controller.Register(registerDto);
+
+            // Try to log in using the wrong password.
+            var loginDto = new LoginDto
+            {
+                Email = "participant@test.com",
+                Password = "WrongPassword123!"
+            };
+
+            var result = await controller.Login(loginDto);
+
+            // The API must reject the incorrect password.
+            Assert.IsType<UnauthorizedObjectResult>(result);
+
+            // Registration should still exist in the database.
+            Assert.Equal(1, await db.Users.CountAsync());
+        }
+
     }
 }
