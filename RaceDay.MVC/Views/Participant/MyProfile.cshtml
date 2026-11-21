@@ -1,0 +1,102 @@
+﻿@model RaceDay.MVC.Models.MyProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h1>My Profile</h1>
+
+        <p class="text-muted">
+            View your RaceDay account information.
+        </p>
+    </div>
+
+    <a asp-controller="Participant"
+       asp-action="Index"
+       class="btn btn-outline-secondary mb-4">
+        Back to Dashboard
+    </a>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Participant Information</h4>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <label class="fw-bold">
+                        Participant ID
+                    </label>
+
+                    <p class="form-control bg-light">
+                        @Model.Id
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold">
+                        Full Name
+                    </label>
+
+                    <p class="form-control bg-light">
+                        @Model.FullName
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold">
+                        Email Address
+                    </label>
+
+                    <p class="form-control bg-light">
+                        @Model.Email
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold">
+                        Account Role
+                    </label>
+
+                    <p>
+                        <span class="badge bg-success">
+                            @Model.Role
+                        </span>
+                    </p>
+                </div>
+
+                
+                <div class="mt-4">
+                    <a asp-controller="Participant"
+                       asp-action="EditProfile"
+                       class="btn btn-primary">
+                        Edit My Profile
+                    </a>
+                </div>
+
+
+                <hr />
+
+                <p class="text-muted mb-0">
+                    Your profile information is securely
+                    retrieved from RaceDay.API.
+                </p>
+
+            </div>
+        </div>
+    }
+
+</div>

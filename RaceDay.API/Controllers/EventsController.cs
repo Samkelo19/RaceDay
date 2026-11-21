@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using RaceDay.API.Data;
 using RaceDay.API.Models;
 using System.Security.Claims;
+using RaceDay.API.Services;
 
 namespace RaceDay.API.Controllers
 {
@@ -14,11 +15,18 @@ namespace RaceDay.API.Controllers
     public class EventsController : ControllerBase
     {
         private readonly RaceDayDbContext _db;
+        private readonly AzureBlobStorageService _blobService;
 
-        public EventsController(RaceDayDbContext db)
+        // Connect the database and Azure Blob Storage service.
+        public EventsController(
+            RaceDayDbContext db,
+            AzureBlobStorageService blobService)
         {
             _db = db;
+            _blobService = blobService;
         }
+
+
 
         // GET: api/events
         // Both roles can view all events.
@@ -143,6 +151,103 @@ namespace RaceDay.API.Controllers
                 message = "Event deleted successfully"
             });
         }
+
+
+        // POST: api/events/1/banner
+        // Only the event's Organiser can upload a banner.
+        [HttpPost("{id:int}/banner")]
+        [Authorize(Roles = "Organiser")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UploadEventBanner(
+            int id, IFormFile image)
+        {
+            // Identify the logged-in Organiser.
+            if (!TryGetUserId(out int organiserId))
+                return Unauthorized();
+
+            // Find the event in the database.
+            var raceEvent = await _db.Events
+                .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (raceEvent == null)
+                return NotFound("Event not found.");
+
+            // Prevent Organisers from changing other people's events.
+            if (raceEvent.OrganiserId != organiserId)
+                return Forbid();
+
+            // Check that an image was selected.
+            if (image == null || image.Length == 0)
+                return BadRequest("Please select an image.");
+
+            try
+            {
+                // Upload the image to Blob Storage.
+                string imageUrl =
+                    await _blobService.UploadImageAsync(image);
+
+                // Save the image URL in SQL Server.
+                raceEvent.BannerImageUrl = imageUrl;
+
+                await _db.SaveChangesAsync();
+
+                return Ok(new
+                {
+                    message = "Event banner uploaded successfully.",
+                    bannerImageUrl = imageUrl
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                // Return validation errors to the user.
+                return BadRequest(ex.Message);
+            }
+            catch (Exception)
+            {
+                // Avoid exposing storage connection details.
+                return StatusCode(500,
+                    "Image upload failed. Please try again.");
+            }
+        }
+
+
+        // GET: api/events/1002/banner
+        // Return an event banner from private Blob Storage.
+        [HttpGet("{id:int}/banner")]
+        public async Task<IActionResult> GetEventBanner(int id)
+        {
+            var raceEvent = await _db.Events
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (raceEvent == null)
+                return NotFound("Event not found.");
+
+            if (string.IsNullOrWhiteSpace(raceEvent.BannerImageUrl))
+                return NotFound("This event has no banner.");
+
+            try
+            {
+                var (imageStream, contentType) =
+                    await _blobService.DownloadImageAsync(
+                        raceEvent.BannerImageUrl);
+
+                return File(imageStream, contentType);
+            }
+            catch (Azure.RequestFailedException ex)
+                when (ex.Status == 404)
+            {
+                return NotFound("Banner image not found in storage.");
+            }
+            catch (Exception)
+            {
+                return StatusCode(
+                    500,
+                    "Unable to retrieve the event banner.");
+            }
+        }
+
+
 
         // Read the logged-in user's ID.
         private bool TryGetUserId(out int userId)

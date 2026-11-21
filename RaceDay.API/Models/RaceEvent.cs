@@ -18,5 +18,10 @@ namespace RaceDay.API.Models
         public string EventType { get; set; } = "";
 
         public int OrganiserId { get; set; }
+
+        // Stores the URL of the event banner image
+        // uploaded through RaceDay.API to Azure Blob Storage.
+        // Nullable because existing events may not have images.
+        public string? BannerImageUrl { get; set; }
     }
 }

@@ -1,0 +1,72 @@
+﻿@model List<RaceDay.MVC.Models.OrganiserEventViewModel>
+
+@{
+    ViewData["Title"] = "Organiser Enrolments";
+}
+
+<div class="container mt-4">
+    <h1>Organiser Enrolments</h1>
+
+    <p class="text-muted">
+        Choose one of your events to see its registered participants.
+    </p>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary mb-4">
+        Back to Dashboard
+    </a>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-3">
+            @foreach (var raceEvent in Model)
+            {
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                @raceEvent.Name
+                            </h5>
+
+                            <p class="text-muted">
+                                @raceEvent.Location —
+                                @raceEvent.EventDate.ToString("dd MMM yyyy")
+                            </p>
+
+                            <a asp-action="EventEnrolments"
+                               asp-route-eventId="@raceEvent.Id"
+                               class="btn btn-primary">
+                                View Enrolments
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else if (ViewBag.ErrorMessage == null)
+    {
+        <div class="alert alert-info">
+            You have no events yet.
+        </div>
+
+        <a asp-action="CreateEvent"
+           class="btn btn-success">
+            Create Event
+        </a>
+    }
+</div>

@@ -1,0 +1,114 @@
+﻿@model List<RaceDay.MVC.Models.MyRaceResultViewModel>
+
+@{
+    ViewData["Title"] = "My Race Results";
+}
+
+<div class="container mt-4">
+
+    <h1>My Race Results</h1>
+
+    <p class="text-muted">
+        View your finishing times and positions
+        for completed racing events.
+    </p>
+
+    <a asp-controller="Participant"
+       asp-action="Index"
+       class="btn btn-outline-secondary mb-4">
+        Back to Dashboard
+    </a>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+    else if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            <h5>No Race Results Yet</h5>
+
+            <p class="mb-0">
+                You do not have any race results available.
+                Your results will appear here once an
+                Organiser records your finishing time
+                and position.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var result in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card shadow-sm h-100">
+
+                        <div class="card-body">
+
+                            <h4>
+                                @(string.IsNullOrWhiteSpace(
+                                    result.EventName)
+                                    ? "Race Event"
+                                    : result.EventName)
+                            </h4>
+
+                            <span class="badge bg-success mb-3">
+                                Result Available
+                            </span>
+
+                            <p>
+                                <strong>Category:</strong>
+                                @(string.IsNullOrWhiteSpace(
+                                    result.CategoryName)
+                                    ? "Not available"
+                                    : result.CategoryName)
+                            </p>
+
+                            <p>
+                                <strong>Race Date:</strong>
+
+                                @if (result.EventDate != default)
+                                {
+                                    @result.EventDate.ToString("dd MMM yyyy")
+                                }
+                                else
+                                {
+                                    <span>Not available</span>
+                                }
+                            </p>
+
+                            <hr />
+
+                            <p>
+                                <strong>Finishing Time:</strong>
+                                @result.FinishTime.ToString(@"hh\:mm\:ss")
+                            </p>
+
+                            <p>
+                                <strong>Finishing Position:</strong>
+                                @result.Position
+                            </p>
+
+                            <a asp-controller="Participant"
+                               asp-action="Details"
+                               asp-route-id="@result.RaceEventId"
+                               class="btn btn-outline-primary w-100">
+                                View Race Details
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

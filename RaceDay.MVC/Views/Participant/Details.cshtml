@@ -1,0 +1,128 @@
+﻿@model RaceDay.MVC.Models.EventDetailsViewModel
+
+@{
+    ViewData["Title"] = "Event Details";
+}
+
+<div class="container mt-4">
+
+    <a asp-controller="Participant"
+       asp-action="Events"
+       class="btn btn-outline-secondary mb-4">
+        Back to Events
+    </a>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <h2 class="mb-3">@Model.Name</h2>
+
+            <span class="badge bg-primary mb-3">
+                @Model.EventType
+            </span>
+
+            <p class="lead">@Model.Description</p>
+
+            <hr />
+
+            <p>
+                <strong>Date:</strong>
+                @Model.EventDate.ToString("dd MMMM yyyy")
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                @Model.Location
+            </p>
+
+            <p>
+                <strong>Distance:</strong>
+                @Model.DistanceKm.ToString("0.00") km
+            </p>
+
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mt-4">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mt-4">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-warning mt-4">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body p-4">
+
+            <h3 class="mb-3">Enter This Race</h3>
+
+            @if (Model.Categories != null &&
+                 Model.Categories.Any())
+            {
+                <form asp-controller="Participant"
+                      asp-action="EnterRace"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="raceEventId"
+                           value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label for="raceCategoryId"
+                               class="form-label">
+                            Select Race Category
+                        </label>
+
+                        <select id="raceCategoryId"
+                                name="raceCategoryId"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Choose a category
+                            </option>
+
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.Id">
+                                    @category.Name
+                                </option>
+                            }
+
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-success">
+                        Enter Race
+                    </button>
+
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    No categories are available
+                    for this race yet.
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

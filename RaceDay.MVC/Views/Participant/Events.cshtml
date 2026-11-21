@@ -1,0 +1,111 @@
+﻿@model List<RaceDay.MVC.Controllers.RaceEventViewModel>
+
+@{
+    ViewData["Title"] = "Browse Events";
+}
+
+<div class="container mt-4">
+
+    <h1>Browse Racing Events</h1>
+
+    <p class="text-muted">
+        Discover running, walking and cycling events.
+    </p>
+
+    <a asp-controller="Participant"
+       asp-action="Index"
+       class="btn btn-outline-secondary mb-4">
+        Back to Dashboard
+    </a>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+    else if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            No racing events are available yet.
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var race in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card shadow-sm h-100">
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h4 class="card-title">
+                                @race.Name
+                            </h4>
+
+                            <div class="mb-3">
+                                <span class="badge bg-primary">
+                                    @race.EventType
+                                </span>
+                            </div>
+
+                            <p class="card-text">
+                                @race.Description
+                            </p>
+
+                            <p>
+                                <strong>Date:</strong>
+                                @race.EventDate.ToString("dd MMM yyyy")
+                            </p>
+
+                            <p>
+                                <strong>Location:</strong>
+                                @race.Location
+                            </p>
+
+                            <p>
+                                <strong>Distance:</strong>
+                                @race.DistanceKm.ToString("0.00") km
+                            </p>
+
+                            <div class="mt-auto pt-3">
+
+                                <a asp-controller="Participant"
+                                   asp-action="Details"
+                                   asp-route-id="@race.Id"
+                                   class="btn btn-primary w-100">
+
+                                    View Details &amp; Enter Race
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

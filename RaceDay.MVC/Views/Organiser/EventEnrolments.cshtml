@@ -1,0 +1,63 @@
+﻿@model RaceDay.MVC.Models.EventEnrolmentsViewModel
+
+@{
+    ViewData["Title"] = "Event Enrolments";
+}
+
+<div class="container mt-4">
+    <h1>Enrolments — @Model.EventName</h1>
+
+    <p class="text-muted">
+        Participants registered for this racing event.
+    </p>
+
+    <a asp-action="OrganiserEnrolments"
+       class="btn btn-outline-secondary mb-4">
+        Back to Events
+    </a>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h5>
+                Total Enrolments: @Model.Enrolments.Count
+            </h5>
+
+            @if (Model.Enrolments.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Enrolment ID</th>
+                                <th>Participant ID</th>
+                                <th>Category</th>
+                                <th>Date Enrolled (UTC)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var enrolment in Model.Enrolments)
+                            {
+                                <tr>
+                                    <td>@enrolment.Id</td>
+                                    <td>@enrolment.ParticipantId</td>
+                                    <td>@enrolment.CategoryName</td>
+                                    <td>
+                                        @enrolment.EnrolledAt.ToString("dd MMM yyyy HH:mm")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    No participants have enrolled in this event yet.
+                </div>
+            }
+        </div>
+    </div>
+</div>

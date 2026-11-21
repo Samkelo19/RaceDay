@@ -35,7 +35,7 @@ namespace RaceDay.Tests
 
             var identity = new ClaimsIdentity(claims, "TestAuth");
 
-            return new EventsController(db)
+            return new EventsController(db, null!)
             {
                 ControllerContext = new ControllerContext
                 {

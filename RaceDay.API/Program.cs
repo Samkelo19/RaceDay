@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using RaceDay.API.Data;
 using System.IO;
+using RaceDay.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,9 @@ builder.Services.AddDataProtection()
 
 // Add API controllers
 builder.Services.AddControllers();
+
+// Register Azure Blob Storage service
+builder.Services.AddScoped<AzureBlobStorageService>();
 
 // Connect to SQL Server
 builder.Services.AddDbContext<RaceDayDbContext>(options =>
