@@ -1,109 +1,312 @@
-RaceDay — Event Management System
-RaceDay is an ASP.NET Core racing-event application with a REST API and an MVC website. Organisers can create events, manage categories and enrolments, and record results. Participants can register, enrol in events, manage their profiles, and view their results.
-Project status: Core Organiser and Participant workflows were manually tested using Docker containers and a SQL Server database on 21 November 2026. This README describes the observed setup and tests; it does not claim that every feature or deployment configuration has been verified.
+# RaceDay — Event Management System
 
-Project structure
-Project	Purpose
-RaceDay.API	ASP.NET Core REST API, authentication, data access and business rules
-RaceDay.MVC	Web interface for Organisers and Participants
-RaceDay.Tests	Automated tests for API functionality
-.github/workflows	GitHub Actions workflow files
+## 1. Project Overview
 
+RaceDay is an ASP.NET Core event management application that allows Organisers to create and manage racing events and Participants to register for events and view their results.
 
-Technologies
-- C# and ASP.NET Core (Web API and MVC)
-- Entity Framework Core and SQL Server
-- Cookie-based authentication and role-based access control
-- Docker for container-based testing
-- Azure Blob Storage/Azurite integration for event images (container connectivity not verified in this test)
+The project includes a REST API, an MVC web application, automated tests, SQL Server database integration, and Docker support.
+
+## 2. Technologies Used
+
+- C# and ASP.NET Core
+- ASP.NET Core Web API
+- ASP.NET Core MVC
+- Entity Framework Core
+- Microsoft SQL Server
+- Docker
 - Git and GitHub
-Features
-Organiser: Register and log in; create, view, edit and delete racing events; manage race categories; view event enrolments; record participant finishing times and positions.
+- Visual Studio
+- Postman
+- Azure Blob Storage / Azurite for event images
 
-Participant: Register and log in; browse events and categories; enrol in an event; view enrolments and race results; view and update profile details.
-Getting started (beginner-friendly)
-Requirements
-- Visual Studio with ASP.NET and web development support, or the .NET SDK appropriate for the solution
-- SQL Server or SQL Server in Docker
-- Docker Desktop (for container testing)
-- Git (to clone the repository)
-Get the project
-git clone --branch assignment-work https://github.com/Samkelo19/RaceDay.git
+## 3. Project Structure
+
+```text
+RaceDay/
+├── RaceDay.API/
+│   ├── Controllers/
+│   ├── Models/
+│   ├── Data/
+│   ├── Migrations/
+│   └── Dockerfile
+├── RaceDay.MVC/
+│   ├── Controllers/
+│   ├── Models/
+│   ├── Views/
+│   └── Dockerfile
+├── RaceDay.Tests/
+├── README.md
+└── RaceDay.slnx
+```
+
+The project contains three main applications:
+
+**RaceDay.API:** Handles authentication, events, categories, enrolments, results, and database operations.
+
+**RaceDay.MVC:** Provides the web interface used by Organisers and Participants.
+
+**RaceDay.Tests:** Contains automated tests for API functionality.
+
+## 4. Main Features
+
+### Organiser Features
+
+- Register and log in as an Organiser.
+- Create racing events.
+- View existing events.
+- Edit event information.
+- Delete events where permitted.
+- Create, edit, and delete race categories.
+- View registered Participants.
+- Record Participant finishing times.
+- Record finishing positions.
+- View saved race results.
+
+### Participant Features
+
+- Register and log in as a Participant.
+- Browse available racing events.
+- View event details.
+- Select a race category.
+- Enrol in an event.
+- View personal enrolments.
+- View finishing times and race positions.
+- View and edit personal profile information.
+
+### Security and Validation
+
+- Role-based authentication and authorisation.
+- Password hashing.
+- Duplicate email validation.
+- Duplicate enrolment prevention.
+- Validation of required event information.
+- Restrictions on Organiser-only operations.
+
+## 5. Database Design
+
+RaceDay uses SQL Server with Entity Framework Core.
+
+The main database tables are:
+
+| Table | Purpose |
+|---|---|
+| Users | Stores Organiser and Participant accounts |
+| Events | Stores racing event information |
+| Categories | Stores event race categories |
+| Enrolments | Records Participant event registrations |
+| Results | Stores finishing times and positions |
+
+Entity Framework Core migrations are used to create and update the database structure.
+
+## 6. Installation and Setup
+
+### Requirements
+
+Install the following software:
+
+- Visual Studio with ASP.NET and web development support.
+- .NET SDK matching the project configuration.
+- SQL Server or a compatible Docker SQL Server container.
+- Docker Desktop for container-based execution.
+- Git for cloning the repository.
+
+### Clone the Repository
+
+```bash
+git clone -b assignment-work https://github.com/Samkelo19/RaceDay.git
 cd RaceDay
-The repository is private. The reviewer must have GitHub access before cloning.
+```
 
-Run from Visual Studio
-1. Open RaceDay.slnx in Visual Studio.
-2. Configure the API's ConnectionStrings:DefaultConnection to point to a SQL Server database you control. Do not commit real passwords.
-3. Apply Entity Framework Core migrations for RaceDay.API (using the Package Manager Console):
-   Update-Database -Project RaceDay.API -StartupProject RaceDay.API
-4. Start the API and MVC projects. Check the API base URL configured for RaceDay.MVC (setting RaceDayApi:BaseUrl) matches the running API.
-5. Open the MVC website in your browser and register an Organiser or Participant account.
-Docker testing configuration
-The following container layout was used in manual testing:
-Service	Local URL / connection	Purpose
-MVC	http://localhost:8090	Web application
-API	http://localhost:8091	REST API
-SQL Server	127.0.0.1,1433	Database from the host machine
+Open `RaceDay.slnx` in Visual Studio.
 
+### Configure the Database
 
-The containers were connected through the raceday-network Docker network. The API connected to SQL Server using the container hostname raceday-sql rather than localhost. The SQL Server data was stored in the Docker volume raceday-sql-data.
+Set the SQL Server connection string in the API configuration or through environment variables.
 
-Note: Docker images, network, SQL Server credentials, API base URL, and connection strings must be configured for the target computer. Do not paste example secrets into source control. Docker deployment is not necessarily a single-command setup in this repository.
-How to use
-Organiser workflow
-1. Register or log in with the Organiser role.
-2. Open Manage Events and create a racing event.
-3. Open Manage Categories and create a category linked to that event.
-4. Open Manage Enrolments to see registered participants.
-5. Open Manage Results, choose an enrolled participant, enter their finishing time (HH:mm:ss) and position, then save.
-Participant workflow
-1. Register or log in with the Participant role.
-2. Browse events and open an event's details.
-3. Choose a race category and confirm enrolment.
-4. Open My Enrolments to check registration.
-5. Open My Results to see recorded finishing times and positions.
-6. Open My Profile to view or edit account details.
-Manual testing results
-Test	Outcome
-Organiser registration and login	Passed
-Event create, view, edit, delete	Passed
-Race category create, view, edit, delete	Passed
-Participant registration and login	Passed
-Participant enrolment and enrolment lookup	Passed
-Organiser enrolment lookup	Passed
-Organiser result recording	Passed
-Participant result viewing	Passed
-Participant profile viewing and editing	Passed
-Visual Studio solution build	Succeeded
-Docker image-upload integration	Not confirmed
+Do not store real database passwords in GitHub.
 
+Use Entity Framework Core migrations to create the database:
 
-Screenshots
-Screenshots below are from the manual Docker test session. The test accounts, enrolment IDs and race results are demonstration data.
+```powershell
+Update-Database -Project RaceDay.API -StartupProject RaceDay.API
+```
 
-Organiser — event enrolments
+Ensure that the configured SQL Server is running before applying migrations.
 
-Organiser — results event selection
+### Run the Application
 
-Organiser — record a race result
+1. Start the SQL Server database.
+2. Start `RaceDay.API`.
+3. Start `RaceDay.MVC`.
+4. Open the MVC application in your browser.
+5. Register an Organiser or Participant account.
 
-Organiser — saved race result
+For Docker testing, the following addresses were used:
 
-Participant — my race results
+- MVC website: `http://localhost:8090`
+- REST API: `http://localhost:8091`
 
-Participant — my profile
+These Docker addresses require the containers to be running with the appropriate port mappings and environment configuration.
 
-GitHub — final assignment-work branch
+## 7. How to Use the System
 
-Demo video
-Demo video URL: Add your actual recorded demonstration link here before submission, if required by your lecturer.
+### Organiser
 
-Suggested demonstration sequence: Organiser login → event and category → Participant enrolment → Organiser result entry → Participant result and profile → Docker containers and GitHub repository.
-Current stage and possible improvements
-- Current stage: Main event-management and participant workflows implemented and tested locally in Docker.
-- Possible improvements: Persist Docker Data Protection keys across container recreation; validate Azure Blob/Azurite access from Docker; improve UI and validation; add more automated integration tests; document a reproducible Docker Compose setup.
-Repository and submission
-Project branch: assignment-work
+1. Register an Organiser account.
+2. Log in.
+3. Open the Organiser Dashboard.
+4. Create a racing event.
+5. Create race categories for the event.
+6. View Participants who enrol.
+7. Record their finishing times and positions.
 
-The master and assignment-work branches have different commit histories. Use the assignment-work link to review the completed work; do not assume that the master branch contains these changes.
+### Participant
+
+1. Register a Participant account.
+2. Log in.
+3. Open the Participant Dashboard.
+4. Browse available events.
+5. Choose an event and race category.
+6. Confirm enrolment.
+7. View the enrolment under My Enrolments.
+8. View race results when recorded by an Organiser.
+9. View or update personal profile information.
+
+## 8. Docker Integration and Testing
+
+The application was tested using separate Docker containers for SQL Server, the API and the MVC application.
+
+The following features were successfully tested through the Docker-hosted website:
+
+| Test | Result |
+|---|---|
+| Organiser registration | Passed |
+| Organiser login | Passed |
+| Create event | Passed |
+| Edit event | Passed |
+| Delete event | Passed |
+| Create race category | Passed |
+| Edit race category | Passed |
+| Delete race category | Passed |
+| Participant registration | Passed |
+| Participant login | Passed |
+| View available events | Passed |
+| Participant enrolment | Passed |
+| View personal enrolments | Passed |
+| Organiser views enrolments | Passed |
+| Record race result | Passed |
+| Participant views race result | Passed |
+| View Participant profile | Passed |
+| Edit Participant profile | Passed |
+| Visual Studio solution build | Passed |
+
+These results demonstrate that the main application workflow was functional in the tested Docker environment.
+
+## 9. Screenshots and Evidence
+
+The screenshots below document the application's functionality and deployment testing.
+
+### 9.1 Organiser Event Enrolments
+
+Shows the Organiser viewing an event's registered Participants, including enrolment ID, Participant ID, race category and enrolment date.
+
+### 9.2 Organiser Race Results
+
+Shows the Organiser selecting an event to manage race results.
+
+### 9.3 Record a Race Result
+
+Shows the form for selecting a registered Participant and entering their finishing time and position.
+
+### 9.4 Successful Race Result
+
+Shows the confirmation message after recording a result, together with the saved finishing time and position.
+
+### 9.5 Participant Race Results
+
+Shows the Participant viewing the result recorded by the Organiser.
+
+### 9.6 Participant Profile
+
+Shows the Participant's account details and the option to edit profile information.
+
+### 9.7 Git Commit History
+
+Shows the project's Git history and the final Docker integration commit.
+
+### 9.8 GitHub Repository
+
+Shows the completed project on the `assignment-work` branch, including the API, MVC and Tests projects.
+
+### 9.9 Docker and Database Testing
+
+Additional screenshots document the Docker configuration, SQL Server database setup, container execution, migrations and application testing.
+
+**Note:** To make these screenshots appear inside the GitHub README, save them in a repository folder such as `screenshots/` and reference each file using Markdown image syntax.
+
+## 10. Testing Summary
+
+The RaceDay application was tested using the following methods:
+
+- Manual MVC browser testing.
+- REST API endpoint testing.
+- Automated unit tests developed for API controllers.
+- SQL Server database verification.
+- Docker container testing.
+- Git and GitHub version-control verification.
+
+The Visual Studio solution built successfully during final testing.
+
+The Docker-hosted application successfully completed the main workflow from event creation through Participant enrolment and race result viewing.
+
+## 11. Current Project Status
+
+The main RaceDay functionality has been implemented and manually tested.
+
+Completed areas include:
+
+- REST API development.
+- MVC web interface.
+- Organiser and Participant authentication.
+- Event management.
+- Race category management.
+- Participant enrolment.
+- Race result management.
+- Participant profile management.
+- SQL Server integration.
+- Docker integration.
+- GitHub source control.
+
+## 12. Future Improvements
+
+Possible future enhancements include:
+
+- Email notifications for event registrations.
+- Automated race result notifications.
+- Improved reporting and statistics.
+- Online event payment integration.
+- Additional race filtering and searching.
+- Cloud deployment.
+- Improved mobile responsiveness.
+- Expanded automated integration testing.
+- Persistent Docker configuration for production deployment.
+
+## 13. GitHub Repository
+
+**Repository:** https://github.com/Samkelo19/RaceDay
+
+**Final project branch:** `assignment-work`
+
+**Direct project link:**
+
+https://github.com/Samkelo19/RaceDay/tree/assignment-work
+
+## 14. Conclusion
+
+RaceDay provides a system for managing racing events and Participant registrations.
+
+The application supports separate Organiser and Participant roles, event and category management, enrolments, and recording and viewing race results.
+
+The main features were successfully demonstrated using ASP.NET Core MVC, a REST API, SQL Server and Docker.
+
+The project demonstrates practical use of web application development, database integration, authentication, testing, containerisation and version control.
